@@ -15,7 +15,7 @@ You can run the following command to resize the videos to the required resolutio
 
 ```
 ffmpeg -i preview.mp4 -vf scale=886x1920,fps=25 -aspect:v 886:1920 preview_fix_resolution.mp4
-ffmpeg -i preview_fix_resolution.mp4 -vf scale=886:1920 -c:a copy preview_final.mp4
+ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -i preview_fix_resolution.mp4 -c:v copy -c:a aac -shortest preview_final.mp4
 ```
 
 The first command is to convert a video to 887x1920 (required for 6.5” devices). The second command is to fix the audio codec so that App Store Connect will accept our video.
@@ -35,11 +35,11 @@ I created this script
 #
 # ./app_preview.sh preview.mp4
 
-
 ffmpeg -i $1 -vf scale=886x1920,fps=25 -aspect:v 886:1920 resolution-$1
-ffmpeg -i resolution-$1 -vf scale=886:1920 -c:a final-$1
+ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -i resolution-$1 -c:v copy -c:a aac -shortest final-$1
 
 ```
 
 
-Source: https://antran.app/2021/app_preview/
+Sources: https://antran.app/2021/app_preview/
+https://stackoverflow.com/questions/12368151/adding-silent-audio-in-ffmpeg/12375018#12375018
